@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>VGN Pride De Villa Owners Association</title>
+
+<style>
+
+body{
+    font-family:Arial,sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:20px;
+}
+
+.card{
+    width:98%;
+    max-width:1800px;
+    margin:30px auto;
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 4px 15px rgba(0,0,0,.15);
+}
+
+
+.banner{
+    width:100%;
+    height:250px;
+    object-fit:cover;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+h2{
+    text-align:center;
+}
+
+input[type=text],
+input[type=password],
+input[type=number]{
+    width:100%;
+    padding:10px;
+    margin-top:5px;
+    margin-bottom:10px;
+    box-sizing:border-box;
+}
+
+button{
+    background:#0d47a1;
+    color:white;
+    border:none;
+    padding:10px 15px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#08306b;
+}
+
+.logout{
+    background:red;
+}
+
+.roleGroup{
+    display:flex;
+    gap:30px;
+    margin:15px 0;
+}
+
+.roleGroup input{
+    width:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#0d47a1;
+    color:white;
+}
+
+th,td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+#dashboard{
+    display:none;
+}
+
+#adminDashboard{
+    display:none;
+}
+
+</style>
+
+</head>
+
+<body>
+    <!-- LOGIN SCREEN -->
+
+<div id="loginDiv" class="card">
+
+
+
+    <label><b>Login As</b></label>
+
+    <div class="roleGroup">
+
+        <label>
+            <input type="radio"
+                   name="role"
+                   value="owner"
+                   checked>
+            Villa Owner
+        </label>
+
+        <label>
+            <input type="radio"
+                   name="role"
+                   value="admin">
+            Admin
+        </label>
+
+    </div>
+
+    <div id="ownerFields">
+
+        <input
+            type="text"
+            id="villaNo"
+            placeholder="Villa Number">
+
+        <input
+            type="text"
+            id="mobileNo"
+            placeholder="Mobile Number">
+
+    </div>
+
+    <div id="adminFields" style="display:none;">
+
+        <input
+            type="text"
+            id="adminUser"
+            placeholder="Admin Username">
+
+        <input
+            type="password"
+            id="adminPassword"
+            placeholder="Admin Password">
+
+    </div>
+
+    <button onclick="loginPortal()">
+        Login
+    </button>
+
+</div>
+
+<!-- ADMIN DASHBOARD -->
+
+<div id="adminDashboard" class="card">
+
+    <h2>Admin Dashboard</h2>
+
+    <label>Total UDS Villa Expense</label>
+
+    <input
+        type="number"
+        id="totalBaseUdsInput"
+        value="26000">
+
+    <label>Total Common Expense</label>
+
+    <input
+        type="number"
+        id="totalBaseInput"
+        value="138534">
+
+        <label>Total BUA Expense</label>
+
+<input
+    type="number"
+    id="totalBuaInput"
+    readonly>
+
+    <button onclick="saveAdminValues()">
+        Save Settings
+    </button>
+
+    <button
+        onclick="adminLogout()"
+        class="logout">
+        Admin Logout
+    </button>
+
+    <br><br>
+
+    <h3>Villa Master Details</h3>
+
+<<div style="overflow-x:auto;">
+
+<table style="min-width:1400px;">
+
+<tr>
+    <th>Villa</th>
+    <th>Mobile No</th>
+    <th>Carpet</th>
+    <th>Plinth</th>
+    <th>Saleable</th>
+    <th>Plot</th>
+    <th>UDS</th>
+    <th>Total Area</th>
+    <th>FSM Total</th>
+    <th>BUA Total</th>
+    <th>Action</th>
+</tr>
+
+<tbody id="villaOwnerTable">
+</tbody>
+
+</table>
+
+</div>
+
+
+        <tr>
+<th>Villa</th>
+<th>Mobile No</th>
+<th>Carpet</th>
+<th>Plinth</th>
+<th>Saleable</th>
+<th>Plot</th>
+<th>UDS</th>
+<th>Total Area</th>
+<th>FSM Total</th>
+<th>BUA Total</th>
+<th>Action</th>
+</tr>
+
+        <tbody id="villaOwnerTable">
+
+        </tbody>
+
+    </table>
+
+</div>
+<!-- VILLA OWNER DASHBOARD -->
+
+<div id="dashboard" class="card">
+
+    <h2>Villa Area Details</h2>
+
+    <table>
+
+        <tr>
+            <th>Villa</th>
+            <th>Carpet Area</th>
+            <th>Plinth Area</th>
+            <th>Saleable Area</th>
+            <th>Plot Area</th>
+            <th>UDS</th>
+            <th>Total Area</th>
+        </tr>
+
+        <tr>
+            <td id="villa"></td>
+            <td id="carpet"></td>
+            <td id="plinth"></td>
+            <td id="saleable"></td>
+            <td id="plot"></td>
+            <td id="uds"></td>
+            <td id="total"></td>
+        </tr>
+
+    </table>
+
+    <br>
+
+    <h2>Cost Calculations</h2>
+
+<div style="display:flex;gap:20px;align-items:flex-start;">
+
+    <!-- BUA TABLE -->
+
+    <table style="width:50%;">
+
+        <tr>
+            <th colspan="2">
+                BUA Calculation
+            </th>
+        </tr>
+
+        <tr>
+            <td>Total Saleable Area</td>
+            <td id="totalSaleableArea"></td>
+        </tr>
+
+        <tr>
+            <td>Total BUA Expense</td>
+            <td id="totalBuaExpense"></td>
+        </tr>
+
+        <tr>
+            <td>BASE SA</td>
+            <td id="baseSa"></td>
+        </tr>
+
+        <tr>
+            <td><b>BUA Cost</b></td>
+            <td id="buaCost"></td>
+        </tr>
+
+    </table>
+
+    <!-- FSM TABLE -->
+
+    <table style="width:50%;">
+
+        <tr>
+            <th colspan="2">
+                FSM Calculation
+            </th>
+        </tr>
+
+        <tr>
+            <td>Total UDS Of 32 Villas</td>
+            <td id="aggregateUds"></td>
+        </tr>
+
+        <tr>
+            <td>Total UDS Villa Expense</td>
+            <td id="totalBaseUds"></td>
+        </tr>
+
+        <tr>
+            <td>BASE UDS</td>
+            <td id="baseUds"></td>
+        </tr>
+
+        <tr>
+            <td>UDS Cost</td>
+            <td id="udsCost"></td>
+        </tr>
+
+        <tr>
+            <td>Total Common Expense</td>
+            <td id="totalBase"></td>
+        </tr>
+
+        <tr>
+            <td>BASE CE</td>
+            <td id="baseCe"></td>
+        </tr>
+
+        <tr>
+            <td>Common Expense Cost</td>
+            <td id="commonExpense"></td>
+        </tr>
+
+        <tr>
+            <td><b>FSM Total</b></td>
+            <td id="fsm"></td>
+        </tr>
+
+    </table>
+
+</div>
+    <br>
+
+    <button
+        onclick="logout()"
+        class="logout">
+        Sign Out
+    </button>
+
+</div>
+
+<script>
+    /* ROLE SWITCHING */
+
+document.addEventListener("change", function(){
+
+    let role =
+    document.querySelector(
+        'input[name="role"]:checked'
+    ).value;
+
+    if(role === "admin"){
+
+        document.getElementById(
+            "ownerFields"
+        ).style.display = "none";
+
+        document.getElementById(
+            "adminFields"
+        ).style.display = "block";
+
+    }
+    else{
+
+        document.getElementById(
+            "ownerFields"
+        ).style.display = "block";
+
+        document.getElementById(
+            "adminFields"
+        ).style.display = "none";
+
+    }
+
+});
+
+/* LOGIN BUTTON */
+
+function loginPortal(){
+
+    let role =
+    document.querySelector(
+        'input[name="role"]:checked'
+    ).value;
+
+    if(role === "admin"){
+
+        adminLogin();
+
+    }
+    else{
+
+        login();
+
+    }
+
+}
+
+/* ADMIN LOGIN */
+
+function adminLogin(){
+
+    let user =
+    document.getElementById(
+        "adminUser"
+    ).value;
+
+    let pass =
+    document.getElementById(
+        "adminPassword"
+    ).value;
+
+    if(
+        user === "admin" &&
+        pass === "admin123"
+    ){
+
+        document.getElementById(
+            "loginDiv"
+        ).style.display = "none";
+
+        document.getElementById(
+            "adminDashboard"
+        ).style.display = "block";
+
+       loadVillaOwners();
+
+document.getElementById(
+    "totalBuaInput"
+).value =
+TOTAL_BASE_UDS + TOTAL_BASE;
+
+    }
+    else{
+
+        alert(
+            "Invalid Admin Login"
+        );
+
+    }
+
+}
+
+/* ADMIN LOGOUT */
+
+function adminLogout(){
+
+    document.getElementById(
+        "adminDashboard"
+    ).style.display = "none";
+
+    document.getElementById(
+        "loginDiv"
+    ).style.display = "block";
+
+    document.getElementById(
+        "adminUser"
+    ).value = "";
+
+    document.getElementById(
+        "adminPassword"
+    ).value = "";
+
+}
+
+/* OWNER LOGOUT */
+
+function logout(){
+
+    document.getElementById(
+        "dashboard"
+    ).style.display = "none";
+
+    document.getElementById(
+        "loginDiv"
+    ).style.display = "block";
+
+    document.getElementById(
+        "villaNo"
+    ).value = "";
+
+    document.getElementById(
+        "mobileNo"
+    ).value = "";
+
+}
+/* GLOBAL VALUES */
+
+const TOTAL_VILLAS = 32;
+
+const AGGREGATE_UDS = 13071;
+
+const TOTAL_SALEABLE_AREA = 55220;
+
+let TOTAL_BASE_UDS =
+Number(
+    localStorage.getItem(
+        "TOTAL_BASE_UDS"
+    )
+) || 26000;
+
+let TOTAL_BASE =
+Number(
+    localStorage.getItem(
+        "TOTAL_BASE"
+    )
+) || 138534;
+
+/* VILLA DATA */
+
+const villaData = {
+
+1:{mobile:"9840268420",carpet:1214,plinth:1573,saleable:1739,plot:1073,uds:441,total:1514},
+
+2:{mobile:"7418217465",carpet:1214,plinth:1549,saleable:1712,plot:856,uds:352,total:1208},
+
+3:{mobile:"",carpet:1214,plinth:1549,saleable:1712,plot:856,uds:352,total:1208},
+
+4:{mobile:"",carpet:1214,plinth:1573,saleable:1739,plot:871,uds:358,total:1229},
+
+5:{mobile:"9840978911",carpet:1214,plinth:1593,saleable:1739,plot:872,uds:359,total:1231},
+
+6:{mobile:"",carpet:1214,plinth:1549,saleable:1712,plot:857,uds:352,total:1209},
+
+7:{mobile:"",carpet:1214,plinth:1549,saleable:1712,plot:857,uds:352,total:1209},
+
+8:{mobile:"",carpet:1214,plinth:1549,saleable:1712,plot:857,uds:352,total:1209},
+
+9:{mobile:"",carpet:1214,plinth:1573,saleable:1739,plot:1154,uds:475,total:1629},
+
+10:{mobile:"",carpet:1194,plinth:1555,saleable:1719,plot:1175,uds:483,total:1658},
+
+11:{mobile:"9444424570",carpet:1194,plinth:1531,saleable:1692,plot:845,uds:347,total:1192},
+
+12:{mobile:"",carpet:1194,plinth:1531,saleable:1692,plot:845,uds:347,total:1192},
+
+13:{mobile:"",carpet:1194,plinth:1555,saleable:1719,plot:861,uds:354,total:1215},
+
+14:{mobile:"",carpet:1194,plinth:1555,saleable:1719,plot:861,uds:354,total:1215},
+
+15:{mobile:"",carpet:1194,plinth:1531,saleable:1692,plot:845,uds:347,total:1192},
+
+16:{mobile:"9445323523",carpet:1194,plinth:1555,saleable:1719,plot:861,uds:354,total:1215},
+
+17:{mobile:"",carpet:1214,plinth:1573,saleable:1739,plot:870,uds:358,total:1228},
+
+18:{mobile:"",carpet:1214,plinth:1549,saleable:1712,plot:856,uds:352,total:1208},
+
+19:{mobile:"",carpet:1214,plinth:1549,saleable:1712,plot:856,uds:352,total:1208},
+
+20:{mobile:"",carpet:1214,plinth:1573,saleable:1739,plot:870,uds:358,total:1228},
+
+21:{mobile:"",carpet:1214,plinth:1573,saleable:1739,plot:870,uds:358,total:1228},
+
+22:{mobile:"",carpet:1214,plinth:1549,saleable:1712,plot:856,uds:352,total:1208},
+
+23:{mobile:"",carpet:1214,plinth:1573,saleable:1739,plot:1324,uds:544,total:1868},
+
+24:{mobile:"",carpet:1194,plinth:1555,saleable:1719,plot:1826,uds:751,total:2577},
+
+25:{mobile:"",carpet:1194,plinth:1531,saleable:1692,plot:1158,uds:476,total:1634},
+
+26:{mobile:"",carpet:1194,plinth:1531,saleable:1692,plot:1142,uds:470,total:1612},
+
+27:{mobile:"",carpet:1194,plinth:1531,saleable:1692,plot:1127,uds:463,total:1590},
+
+28:{mobile:"",carpet:1194,plinth:1555,saleable:1719,plot:1136,uds:467,total:1603},
+
+29:{mobile:"",carpet:1194,plinth:1555,saleable:1719,plot:1122,uds:461,total:1583},
+
+30:{mobile:"",carpet:1194,plinth:1531,saleable:1692,plot:1085,uds:446,total:1531},
+
+31:{mobile:"",carpet:1194,plinth:1531,saleable:1692,plot:1072,uds:441,total:1513},
+
+32:{mobile:"",carpet:1214,plinth:1555,saleable:1719,plot:1077,uds:443,total:1520}
+
+};
+
+let savedData =
+localStorage.getItem("villaData");
+
+if(savedData){
+
+    Object.assign(
+        villaData,
+        JSON.parse(savedData)
+    );
+
+}
+function loadVillaOwners(){
+
+    let html = "";
+
+    let grandFSM = 0;
+    let grandBUA = 0;
+
+    for(let villaNo=1; villaNo<=32; villaNo++){
+
+        let villa = villaData[villaNo];
+
+        if(!villa) continue;
+
+        let BASE_UDS =
+        TOTAL_BASE_UDS / AGGREGATE_UDS;
+
+        let BASE_CE =
+        TOTAL_BASE / TOTAL_VILLAS;
+
+        let udsCost =
+        villa.uds * BASE_UDS;
+
+        let fsmTotal =
+        udsCost + BASE_CE;
+
+        let totalBUA =
+        TOTAL_BASE_UDS + TOTAL_BASE;
+
+        let BASE_SA =
+        totalBUA / TOTAL_SALEABLE_AREA;
+
+        let buaTotal =
+        villa.saleable * BASE_SA;
+
+        grandFSM += fsmTotal;
+        grandBUA += buaTotal;
+
+        html += `
+
+        <tr>
+
+            <td>${villaNo}</td>
+
+            <td>
+                <input
+                type="text"
+                id="mobile_${villaNo}"
+                value="${villa.mobile}"
+                style="width:120px;">
+            </td>
+
+            <td>${villa.carpet}</td>
+            <td>${villa.plinth}</td>
+            <td>${villa.saleable}</td>
+            <td>${villa.plot}</td>
+            <td>${villa.uds}</td>
+            <td>${villa.total}</td>
+
+            <td>
+                ₹${fsmTotal.toFixed(2)}
+            </td>
+
+            <td>
+                ₹${buaTotal.toFixed(2)}
+            </td>
+
+            <td>
+                <button
+                onclick="saveMobile(${villaNo})">
+                Save
+                </button>
+            </td>
+
+        </tr>
+
+        `;
+
+    }
+
+    html += `
+
+    <tr style="background:#f5f5f5;font-weight:bold;">
+
+        <td colspan="8">
+            Total
+        </td>
+
+        <td>
+            ₹${grandFSM.toFixed(2)}
+        </td>
+
+        <td>
+            ₹${grandBUA.toFixed(2)}
+        </td>
+
+        <td>
+        </td>
+
+    </tr>
+
+    `;
+
+    document.getElementById(
+        "villaOwnerTable"
+    ).innerHTML = html;
+
+}
+
+function saveMobile(villaNo){
+
+    let mobile =
+
+    document.getElementById(
+        `mobile_${villaNo}`
+    ).value;
+
+    villaData[villaNo].mobile =
+    mobile;
+
+    localStorage.setItem(
+        "villaData",
+        JSON.stringify(villaData)
+    );
+
+    alert(
+        "Mobile Saved Successfully"
+    );
+
+}
+
+function saveAdminValues(){
+
+    TOTAL_BASE_UDS = Number(
+        document.getElementById(
+            "totalBaseUdsInput"
+        ).value
+    );
+
+    TOTAL_BASE = Number(
+        document.getElementById(
+            "totalBaseInput"
+        ).value
+    );
+
+    document.getElementById(
+        "totalBuaInput"
+    ).value =
+    TOTAL_BASE_UDS + TOTAL_BASE;
+
+    localStorage.setItem(
+        "TOTAL_BASE_UDS",
+        TOTAL_BASE_UDS
+    );
+
+    localStorage.setItem(
+        "TOTAL_BASE",
+        TOTAL_BASE
+    );
+
+    loadVillaOwners();
+
+    alert(
+        "Settings Saved Successfully"
+    );
+}
+function login(){
+
+    let villaNo =
+    document.getElementById(
+        "villaNo"
+    ).value.trim();
+
+    let mobileNo =
+    document.getElementById(
+        "mobileNo"
+    ).value.trim();
+
+    let villa =
+    villaData[villaNo];
+
+    if(!villa){
+
+        alert(
+            "Invalid Villa Number"
+        );
+
+        return;
+
+    }
+
+    if(
+        villa.mobile !== "" &&
+        villa.mobile !== mobileNo
+    ){
+
+        alert(
+            "Invalid Mobile Number"
+        );
+
+        return;
+
+    }
+
+    let BASE_UDS = Number(
+
+        (
+            TOTAL_BASE_UDS /
+            AGGREGATE_UDS
+
+        ).toFixed(2)
+
+    );
+
+    let BASE_CE = Math.round(
+
+        TOTAL_BASE /
+        TOTAL_VILLAS
+
+    );
+
+    let TOTAL_BUA =
+
+    TOTAL_BASE_UDS +
+    TOTAL_BASE;
+
+    let udsCost = (
+
+        villa.uds *
+        BASE_UDS
+
+    ).toFixed(2);
+
+    let fsm = (
+
+        parseFloat(udsCost) +
+        BASE_CE
+
+    ).toFixed(2);
+
+    let BASE_SA = (
+
+    TOTAL_BUA /
+    TOTAL_SALEABLE_AREA
+
+).toFixed(4);
+
+let buaCost = (
+
+    villa.saleable *
+    BASE_SA
+
+).toFixed(2);
+
+    document.getElementById(
+        "villa"
+    ).innerHTML = villaNo;
+
+    document.getElementById(
+        "carpet"
+    ).innerHTML = villa.carpet;
+
+    document.getElementById(
+        "plinth"
+    ).innerHTML = villa.plinth;
+
+    document.getElementById(
+        "saleable"
+    ).innerHTML = villa.saleable;
+
+    document.getElementById(
+        "plot"
+    ).innerHTML = villa.plot;
+
+    document.getElementById(
+        "uds"
+    ).innerHTML = villa.uds;
+
+    document.getElementById(
+        "total"
+    ).innerHTML = villa.total;
+
+    document.getElementById(
+        "aggregateUds"
+    ).innerHTML = AGGREGATE_UDS;
+
+    document.getElementById(
+        "totalBaseUds"
+    ).innerHTML =
+    "₹ " + TOTAL_BASE_UDS;
+
+    document.getElementById(
+        "baseUds"
+    ).innerHTML =
+    BASE_UDS;
+
+    document.getElementById(
+        "udsCost"
+    ).innerHTML =
+    "₹ " + udsCost;
+
+    document.getElementById(
+        "totalBase"
+    ).innerHTML =
+    "₹ " + TOTAL_BASE;
+
+    document.getElementById(
+        "baseCe"
+    ).innerHTML =
+    "₹ " + BASE_CE;
+
+    document.getElementById(
+        "commonExpense"
+    ).innerHTML =
+    "₹ " + BASE_CE;
+
+    document.getElementById(
+        "fsm"
+    ).innerHTML =
+    "₹ " + fsm;
+
+    document.getElementById(
+    "totalSaleableArea"
+).innerHTML =
+TOTAL_SALEABLE_AREA;
+
+document.getElementById(
+    "totalBuaExpense"
+).innerHTML =
+"₹ " + TOTAL_BUA;
+
+document.getElementById(
+    "baseSa"
+).innerHTML =
+BASE_SA;
+
+document.getElementById(
+    "buaCost"
+).innerHTML =
+"₹ " + buaCost;
+
+    document.getElementById(
+        "loginDiv"
+    ).style.display = "none";
+
+    document.getElementById(
+        "dashboard"
+    ).style.display = "block";
+
+}
+</script>
+
+</body>
+
+</html>
+
+
