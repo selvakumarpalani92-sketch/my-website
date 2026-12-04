@@ -472,7 +472,15 @@ function adminLogin(){
         ).style.display = "block";
 
        loadVillaOwners();
-
+<td>${villaNo}</td>
+<td>${villa.owner}</td>
+<td>
+    <input
+        type="text"
+        id="mobile_${villaNo}"
+        value="${villa.mobile}"
+        style="width:120px;">
+</td>
 document.getElementById(
     "totalBuaInput"
 ).value =
