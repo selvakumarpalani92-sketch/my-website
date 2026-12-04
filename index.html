@@ -40,11 +40,12 @@ h2{
     text-align:center;
 }
 
+
 input[type=text],
 input[type=password],
 input[type=number]{
-    width:120px;
-    padding:5px;
+    width:100%;
+    padding:10px;
     margin-top:5px;
     margin-bottom:10px;
     box-sizing:border-box;
@@ -239,15 +240,12 @@ th,td{
         <input
             type="text"
             id="villaNo"
-            placeholder="Villa Number"
-            style="width:250px;">
-        </br>
+            placeholder="Villa Number">
 
         <input
             type="text"
             id="mobileNo"
-            placeholder="Mobile Number"
-            style="width:250px;">
+            placeholder="Mobile Number">
 
     </div>
 
@@ -283,24 +281,21 @@ th,td{
     <input
         type="number"
         id="totalBaseUdsInput"
-        value="26000"
-         style="width:120px;">
+        value="26000">
 
     <label>Total Common Expense</label>
 
     <input
         type="number"
         id="totalBaseInput"
-        value="138534"
-         style="width:120px;">
+        value="138534">
 
         <label>Total BUA Expense</label>
 
 <input
     type="number"
     id="totalBuaInput"
-    readonly
-     style="width:120px;">
+    readonly>
 
     <button onclick="saveAdminValues()">
         Save Settings
@@ -386,7 +381,22 @@ th,td{
 
 <!-- VILLA OWNER DASHBOARD -->
 
-<div id="dashboard" class="card">
+<div id="dashboard" class="card" style="position:relative;">
+
+<div id="welcomeUser"
+     style="
+     position:absolute;
+     top:20px;
+     right:20px;
+     background:#2e7d32;
+     color:white;
+     padding:12px 20px;
+     border-radius:10px;
+     text-align:center;
+     font-weight:bold;
+     box-shadow:0 2px 8px rgba(0,0,0,0.3);
+     ">
+</div>
    
 
     <h2>Villa Area Details</h2>
@@ -767,6 +777,10 @@ function adminLogout(){
 function logout(){
 
     document.getElementById(
+    "welcomeUser"
+).innerHTML = "";
+    
+    document.getElementById(
         "dashboard"
     ).style.display = "none";
 
@@ -841,7 +855,7 @@ const villaData = {
 
 16:{owner:"MOHANARANGAN",mobile:"8056271180",carpet:1194,plinth:1555,saleable:1719,plot:861,uds:354,total:1215},
 
-17:{owner:"",mobile:"",carpet:1214,plinth:1573,saleable:1739,plot:870,uds:358,total:1228},
+17:{owner:"LAURA",mobile:"9787596251",carpet:1214,plinth:1573,saleable:1739,plot:870,uds:358,total:1228},
 
 18:{owner:"RUKMANI",mobile:"9677214361",carpet:1214,plinth:1549,saleable:1712,plot:856,uds:352,total:1208},
 
@@ -1229,6 +1243,12 @@ document.getElementById(
     "buaCost"
 ).innerHTML =
 "₹ " + buaCost;
+
+    document.getElementById(
+    "welcomeUser"
+).innerHTML =
+"👋 Welcome<br>" +
+villa.owner;
 
     document.getElementById(
         "loginDiv"
@@ -1887,8 +1907,6 @@ function showPayments(){
 </body>
 
 </html>
-
-
 
 
 
