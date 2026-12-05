@@ -69,7 +69,17 @@ button:hover{
     top:15px;
     right:15px;
     z-index:9999;
-
+.welcomeUser{
+    position:fixed;
+    top:15px;
+    right:120px;
+    background:#2e7d32;
+    color:white;
+    padding:8px 15px;
+    border-radius:20px;
+    font-weight:bold;
+    z-index:9999;
+}
 }
 
 .roleGroup{
@@ -387,7 +397,7 @@ th,td{
 <!-- VILLA OWNER DASHBOARD -->
 
 <div id="dashboard" class="card">
-   
+   <div id="welcomeUser" class="welcomeUser"></div>
 
     <h2>Villa Area Details</h2>
     
@@ -765,7 +775,9 @@ function adminLogout(){
 /* OWNER LOGOUT */
 
 function logout(){
-
+document.getElementById(
+    "welcomeUser"
+).innerHTML = "";
     document.getElementById(
         "dashboard"
     ).style.display = "none";
@@ -841,7 +853,7 @@ const villaData = {
 
 16:{owner:"MOHANARANGAN",mobile:"8056271180",carpet:1194,plinth:1555,saleable:1719,plot:861,uds:354,total:1215},
 
-17:{owner:"",mobile:"",carpet:1214,plinth:1573,saleable:1739,plot:870,uds:358,total:1228},
+17:{owner:"LAURA",,mobile:"9626842765",carpet:1214,plinth:1573,saleable:1739,plot:870,uds:358,total:1228},
 
 18:{owner:"RUKMANI",mobile:"9677214361",carpet:1214,plinth:1549,saleable:1712,plot:856,uds:352,total:1208},
 
@@ -896,7 +908,7 @@ function loadVillaOwners(){
     for(let villaNo=1; villaNo<=32; villaNo++){
 
         let villa = villaData[villaNo];
-
+let ownerName = villa.owner;
         if(!villa) continue;
 
         let BASE_UDS =
@@ -1258,6 +1270,10 @@ document.getElementById(
 "block";
 
 }
+    document.getElementById(
+    "welcomeUser"
+).innerHTML =
+"Welcome<br>" + ownerName;
     document.getElementById(
         "dashboard"
     ).style.display = "block";
